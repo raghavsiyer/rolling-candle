@@ -58,7 +58,7 @@ for the shading.
 
 ## Build and install
 
-Needs Quantower (built against v1.147.11, which runs on .NET 10) and the .NET 10 SDK on Windows.
+Needs Quantower (built against v1.147.14, which runs on .NET 10) and the .NET 10 SDK on Windows.
 
 ```powershell
 .\deploy.ps1

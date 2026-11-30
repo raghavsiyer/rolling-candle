@@ -3,7 +3,7 @@
   <!-- The Rolling Candle indicator on its own, as RollingCandle.dll. ScalpFeed builds these same files into its
        KeyMovingAverages.dll instead, so with ScalpFeed installed this one isn't needed. -->
   <PropertyGroup>
-    <!-- Quantower v1.147.11 runs on .NET 10 with the Windows Desktop runtime, which is where the
+    <!-- Quantower v1.147.14 runs on .NET 10 with the Windows Desktop runtime, which is where the
          System.Drawing.Graphics a chart paints with comes from. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <LangVersion>latest</LangVersion>
@@ -12,7 +12,10 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <AssemblyName>RollingCandle</AssemblyName>
-    <QuantowerBin Condition="'$(QuantowerBin)' == ''">C:\Quantower\TradingPlatform\v1.147.11\bin</QuantowerBin>
+    <!-- Whichever Quantower is installed: it updates itself and removes the old version's folder, so no version is
+         written here. With more than one there, the last by name; -p:QuantowerBin=<its bin folder> picks one. -->
+    <QuantowerVersions Condition="'$(QuantowerBin)' == '' And Exists('C:\Quantower\TradingPlatform')">$([System.IO.Directory]::GetDirectories('C:\Quantower\TradingPlatform', 'v*'))</QuantowerVersions>
+    <QuantowerBin Condition="'$(QuantowerBin)' == '' And '$(QuantowerVersions)' != ''">$(QuantowerVersions.Substring($([MSBuild]::Add($(QuantowerVersions.LastIndexOf(';')), 1))))\bin</QuantowerBin>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,5 +29,10 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+
+  <!-- Without Quantower the build would only say its types are missing. -->
+  <Target Name="FindQuantower" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(QuantowerBin)\TradingPlatform.BusinessLayer.dll')">
+    <Error Text="No Quantower found: TradingPlatform.BusinessLayer.dll isn't in '$(QuantowerBin)'. Build with -p:QuantowerBin=&lt;its bin folder&gt;." />
+  </Target>
 
 </Project>
