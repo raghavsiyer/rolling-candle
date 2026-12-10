@@ -32,9 +32,10 @@ internal sealed class RollingCandleView
     private static readonly Color Down = CandleShade.Down;
     private static readonly Color Label = Color.FromArgb(200, 200, 200);
 
-    // A burst's blotch: brighter than the candle's own colours, so it stands out on a candle of the same side.
-    private static readonly Color BurstUp = Color.FromArgb(0, 255, 150);
-    private static readonly Color BurstDown = Color.FromArgb(255, 60, 60);
+    // A burst's blotch: brighter than the candle's own colours, so it stands out on a candle of the same side. The
+    // candle's green and red taken 40% toward white (2026-12-02; 0,255,150 and 255,60,60 before).
+    private static readonly Color BurstUp = Color.FromArgb(110, 212, 183);
+    private static readonly Color BurstDown = Color.FromArgb(234, 121, 149);
 
     private readonly Indicator owner;
     private readonly Func<DateTime?> latestBarTime;
