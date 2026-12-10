@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using TradingPlatform.BusinessLayer;
+using TradingPlatform.BusinessLayer.Chart;
 
 namespace ScalpFeedIndicators;
 
@@ -32,12 +33,14 @@ internal sealed class RollingCandleView
     private static readonly Color Down = CandleShade.Down;
     private static readonly Color Label = Color.FromArgb(200, 200, 200);
 
-    // A burst's blotch: brighter than the candle's own colours, so it stands out on a candle of the same side.
-    private static readonly Color BurstUp = Color.FromArgb(0, 255, 150);
-    private static readonly Color BurstDown = Color.FromArgb(255, 60, 60);
+    // A burst's blotch: brighter than the candle's own colours, so it stands out on a candle of the same side. The
+    // candle's green and red taken 40% toward white (2026-12-02; 0,255,150 and 255,60,60 before).
+    private static readonly Color BurstUp = Color.FromArgb(110, 212, 183);
+    private static readonly Color BurstDown = Color.FromArgb(234, 121, 149);
 
     private readonly Indicator owner;
     private readonly Func<DateTime?> latestBarTime;
+    private readonly Func<IChartWindowCoordinatesConverter> converterFor;
     private readonly RollingCandle candle = new(TimeSpan.FromSeconds(10));
     private readonly FadingVolume fading = new(TimeSpan.FromSeconds(10));
     private readonly VolumeBrightness brightness = new(TimeSpan.FromMinutes(5), TimeSpan.FromSeconds(10));
@@ -72,10 +75,16 @@ internal sealed class RollingCandleView
 
     /// <param name="owner">The indicator whose chart it draws on.</param>
     /// <param name="latestBarTime">The open time of the chart's latest bar, or null with no bars yet.</param>
-    public RollingCandleView(Indicator owner, Func<DateTime?> latestBarTime)
+    /// <param name="converter">
+    /// The chart's coordinates converter in dollars, or null for none to draw with; left out, the chart window's own. On
+    /// Quantower's log scale the window's own takes its log number for a price, not dollars, so ScalpFeed's Key Moving
+    /// Averages passes one that turns dollars into it (2026-12-02).
+    /// </param>
+    public RollingCandleView(Indicator owner, Func<DateTime?> latestBarTime, Func<IChartWindowCoordinatesConverter> converter = null)
     {
         this.owner = owner;
         this.latestBarTime = latestBarTime;
+        this.converterFor = converter;
     }
 
     /// <summary>
@@ -314,7 +323,9 @@ internal sealed class RollingCandleView
         if (bar.IsEmpty)
             return;
 
-        var converter = window.CoordinatesConverter;
+        var converter = this.converterFor != null ? this.converterFor() : window.CoordinatesConverter;
+        if (converter == null)
+            return;
         Rectangle area = window.ClientRectangle;
         float barWidth = Math.Max(1f, (float)chart.BarsWidth);
 

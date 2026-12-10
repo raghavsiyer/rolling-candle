@@ -178,7 +178,8 @@ Check(VolumeBrightness.Hot(2, 2, 4) == 0 && Math.Abs(VolumeBrightness.Hot(4, 2, 
 Check(VolumeBrightness.Hot(1.5, 2, 4) == 0 && VolumeBrightness.Hot(100, 2, 4) == 1 && VolumeBrightness.Hot(double.NaN, 2, 4) == 0, "none under full colour or while typical isn't known; no more past 16x");
 var hotCore = CandleShade.Colour(new ShadeStop(0, 255, 1), CandleShade.Up, 1, 255);
 var coolEdge = CandleShade.Colour(new ShadeStop(0, 64, 1), CandleShade.Up, 1, 255);
-Check(hotCore.R == 168 && hotCore.G == 219 && hotCore.B == 215 && coolEdge == System.Drawing.Color.FromArgb(64, CandleShade.Up), $"at its hottest the busiest price runs 60% of the way to white; the quietest keep their colour ({hotCore}, {coolEdge})");
+// The green 0,189,139 (13,183,135's perceived hue, more saturated) taken 60% of the way to white (since 2026-12-08, 13,183,135 saturated a little and darkened; 13,183,135 since 2026-12-02, 168,219,215 from the teal before).
+Check(hotCore.R == 153 && hotCore.G == 229 && hotCore.B == 209 && coolEdge == System.Drawing.Color.FromArgb(64, CandleShade.Up), $"at its hottest the busiest price runs 60% of the way to white; the quietest keep their colour ({hotCore}, {coolEdge})");
 Check(VolumeBrightness.Alpha(0) == 64 && VolumeBrightness.Alpha(0.5) == 159 && VolumeBrightness.Alpha(1) == 255 && VolumeBrightness.Alpha(2) == 255,
     $"opacity runs from a quarter (64) through half strength (159) to full (255) ({VolumeBrightness.Alpha(0)}, {VolumeBrightness.Alpha(0.5)}, {VolumeBrightness.Alpha(1)})");
 
@@ -319,7 +320,9 @@ foreach (var mode in new[] { System.Drawing.Drawing2D.PixelOffsetMode.Default, S
     int a = WorstRow(stripedStops, 20, 30, mode, CandleShade.Up, _ => true, out string at);
     Check(a <= 1, $"pixel offset {mode}, a tick a pixel: every price's row in its own colour, off by {a} at most {at}");
     int b = WorstRow(spacedStops, 50, 81, mode, CandleShade.Up, row => row is 50 or 60 or 70 or 80, out at);
-    Check(b <= 1, $"pixel offset {mode}, ten pixels a tick: each traded price's row, and the quiet tick between (3.43), in its own colour, off by {b} at most {at}");
+    // 2, not 1: at the quiet tick's alpha of 64 the green's red channel of 13 reads back from the bitmap as 11 (it's
+    // kept as 3/64 of full), however it's drawn. A row blended with its neighbour, the bug this is for, was off by 23.
+    Check(b <= 2, $"pixel offset {mode}, ten pixels a tick: each traded price's row, and the quiet tick between (3.43), in its own colour, off by {b} at most {at}");
 }
 
 // Tape bursts: a side's prints within a second of each other, judged against the side's typical rate.

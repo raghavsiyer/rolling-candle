@@ -12,8 +12,9 @@ namespace ScalpFeedIndicators;
 /// </summary>
 public static class CandleShade
 {
-    public static readonly Color Up = Color.FromArgb(38, 166, 154);
-    public static readonly Color Down = Color.FromArgb(239, 83, 80);
+    // The green and red the rest of the charts use (2026-12-02; 38,166,154 and 239,83,80 before).
+    public static readonly Color Up = Color.FromArgb(0, 189, 139);
+    public static readonly Color Down = Color.FromArgb(220, 31, 78);
 
     /// <summary>
     /// A stop's colour at its alpha: green as far as its shares were bought and red as far as sold (the candle's hue
